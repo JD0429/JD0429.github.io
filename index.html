@@ -122,6 +122,19 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
  .jd-nav ul a{padding:7px 6px;font-size:14px}
 }
 </style>
+<style id="jd-nav-spy-css">
+/* Scroll-spy: underline the menu item of the section in view */
+.jd-nav ul a{position:relative}
+.jd-nav ul a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:#2563EB;transform:scaleX(0);transform-origin:center;transition:transform .22s ease,opacity .22s ease;opacity:0;pointer-events:none}
+.jd-nav ul a:hover::after,.jd-nav ul a:focus-visible::after{transform:scaleX(1);opacity:.45}
+.jd-nav ul a.is-active{color:#1D4ED8;font-weight:600}
+.jd-nav ul a.is-active::after{transform:scaleX(1);opacity:1}
+@media (max-width:767px){.jd-nav ul a::after{left:6px;right:6px;bottom:2px}}
+@media (prefers-reduced-motion:reduce){.jd-nav ul a::after{transition:none}}
+/* Subtle shadow under the sticky menu once the page is scrolled */
+#menu{transition:box-shadow .2s ease}
+#menu.jd-scrolled{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+</style>
 <nav class="jd-nav" aria-label="Page sections">
 <a class="jd-brand" href="#top"><span class="jd-mono" aria-hidden="true">JC</span>Johndel Capuyan</a>
 <ul>
@@ -131,7 +144,56 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <li><a href="#about">About</a></li>
 <li><a href="#contact">Contact</a></li>
 </ul>
-</nav>				</div>
+</nav>
+<script id="jd-nav-spy">
+(function(){
+  var nav=document.querySelector('.jd-nav'); if(!nav) return;
+  var menu=document.getElementById('menu');
+  var links=[].slice.call(nav.querySelectorAll('ul a[href^="#"]'));
+  // page order; sections without a menu item (awards) keep the previous menu item (About)
+  var order=['top','services','skills','sample-work','about','awards','contact'];
+  var alias={awards:'about'};
+  // sections are looked up on each update (this script sits in the menu, above the sections)
+  function sections(){ return order.map(function(id){return {id:id,el:document.getElementById(id)};}).filter(function(s){return s.el;}); }
+  var lockUntil=0, locked=null;
+  function menuH(){return menu?menu.getBoundingClientRect().height:0;}
+  function setActive(id){
+    links.forEach(function(a){
+      var on=a.getAttribute('href')==='#'+id;
+      a.classList.toggle('is-active',on);
+      if(on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    });
+  }
+  function current(){
+    var y=window.pageYOffset||document.documentElement.scrollTop;
+    var doc=document.documentElement;
+    if(y+window.innerHeight>=doc.scrollHeight-2) return 'contact';
+    var line=y+menuH()+Math.min(window.innerHeight*0.3,240);
+    var cur=null;
+    sections().forEach(function(s){ if(s.el.getBoundingClientRect().top+y<=line) cur=s.id; });
+    if(!cur||cur==='top') return null;
+    return alias[cur]||cur;
+  }
+  function update(){
+    if(menu) menu.classList.toggle('jd-scrolled',(window.pageYOffset||0)>4);
+    if(locked && Date.now()<lockUntil){ setActive(locked); return; }
+    locked=null; setActive(current());
+  }
+  var ticking=false;
+  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; update(); }); } }
+  links.forEach(function(a){
+    a.addEventListener('click',function(){
+      locked=a.getAttribute('href').slice(1); lockUntil=Date.now()+1200; setActive(locked);
+    });
+  });
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  window.addEventListener('load',update);
+  if('onscrollend' in window) window.addEventListener('scrollend',function(){ if(locked){ lockUntil=0; locked=null; update(); } });
+  update();
+})();
+</script>
+				</div>
 					</div>
 				</div>
 		<div class="elementor-element elementor-element-102b32c4 e-con-boxed e-flex e-con e-parent" data-id="102b32c4" data-element_type="container" data-e-type="container" id="top" data-settings="{&quot;background_background&quot;:&quot;gradient&quot;}">
