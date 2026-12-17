@@ -865,27 +865,87 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
  .jd-send{width:100%}
 }
 </style>
+<style id="jd-formfix-css">
+.jd-form-status{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;font-size:15px;line-height:1.5}
+.jd-form-status.is-sending{display:block;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A}
+.jd-form-status.is-ok{display:block;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.jd-form-status.is-error{display:block;background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
+.jd-form-status a{color:inherit;font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
+.jd-form-status:focus{outline:2px solid #2563EB;outline-offset:2px}
+.jd-send[disabled]{opacity:.7;cursor:progress}
+</style>
 <div class="jd-form-wrap">
 <div class="jd-thanks" id="thanks" role="status" tabindex="-1"><strong>Thank you!</strong> Your message was sent. I’ll reply by email.</div>
-<form class="jd-form" action="https://formsubmit.co/capuyanjohndel6@gmail.com" method="POST" aria-labelledby="jd-form-title">
+<form class="jd-form" action="https://api.web3forms.com/submit" method="POST" aria-labelledby="jd-form-title">
 <p class="jd-form-title" id="jd-form-title">Send me a message</p>
 <p class="jd-form-sub">Fields marked <span aria-hidden="true">*</span><span class="screen-reader-text">with an asterisk</span> are required.</p>
-<input type="hidden" name="_subject" value="New portfolio enquiry">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="https://jd0429.github.io/#thanks">
-<input class="jd-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="access_key" value="0a6c697e-5ff5-403e-9559-6704ee5b39cd">
+<input type="hidden" name="subject" value="New portfolio enquiry">
+<input type="hidden" name="from_name" value="Portfolio contact form">
+<!-- redirect is only used when JavaScript is off (plain form POST); the script below removes it -->
+<input type="hidden" name="redirect" value="https://jd0429.github.io/#thanks">
+<input class="jd-honey" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <div class="jd-form-row">
 <div class="jd-field"><label for="jd-name">Name <span class="req" aria-hidden="true">*</span></label><input id="jd-name" name="name" type="text" autocomplete="name" required></div>
 <div class="jd-field"><label for="jd-email">Email <span class="req" aria-hidden="true">*</span></label><input id="jd-email" name="email" type="email" autocomplete="email" required></div>
 </div>
 <div class="jd-field"><label for="jd-need">What do you need help with <span class="req" aria-hidden="true">*</span></label><select id="jd-need" name="need" required><option value="" selected disabled>Choose one</option><option value="WordPress website">WordPress website</option><option value="Website fix or troubleshooting">Website fix or troubleshooting</option><option value="Email or DNS setup">Email or DNS setup</option><option value="Hosting or server help">Hosting or server help</option><option value="Something else">Something else</option></select></div>
 <div class="jd-field"><label for="jd-message">Message <span class="req" aria-hidden="true">*</span></label><textarea id="jd-message" name="message" required placeholder="Tell me about your website and what you need."></textarea></div>
+<div class="jd-form-status" id="jd-form-status" role="status" aria-live="polite" tabindex="-1"></div>
 <div class="jd-form-actions"><button class="jd-send" type="submit">Send message</button><p class="jd-form-note">Or email me directly at capuyanjohndel6@gmail.com</p></div>
 </form>
 </div>
 <script id="jd-thanks-focus">
 (function(){ function go(){ if(location.hash!=='#thanks') return; var t=document.getElementById('thanks'); if(!t) return; t.focus({preventScroll:true}); t.scrollIntoView({block:'start'}); } window.addEventListener('load',function(){ setTimeout(go,50); }); window.addEventListener('hashchange',go); })();
-</script>				</div>
+</script>
+<script id="jd-form-ajax" data-provider="jd-web3forms">
+(function(){
+ var form=document.querySelector('form.jd-form'); if(!form||!window.fetch||!window.FormData) return;
+ var btn=form.querySelector('.jd-send'), status=document.getElementById('jd-form-status');
+ var MAIL='<a href="mailto:capuyanjohndel6@gmail.com">capuyanjohndel6@gmail.com</a>';
+ var busy=false;
+ // With JavaScript on, the no-JS "redirect" field is removed so Web3Forms returns JSON instead of a redirect.
+ var rd=form.querySelector('input[name=redirect]'); if(rd) rd.parentNode.removeChild(rd);
+ function show(cls,html){ status.className='jd-form-status '+cls; status.innerHTML=html; }
+ function fail(){
+  show('is-error','Sorry, your message could not be sent right now. Please email me directly at '+MAIL+'. Your text is still in the form, so you can also try Send again in a minute.');
+  btn.disabled=false; btn.textContent='Send message'; busy=false;
+ }
+ function attempt(payload,left){
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){ if(ctrl) ctrl.abort(); },45000);
+  return fetch('https://api.web3forms.com/submit',{method:'POST',body:payload,headers:{'Content-Type':'application/json','Accept':'application/json'},signal:ctrl?ctrl.signal:undefined})
+   .then(function(r){ clearTimeout(timer); return r.json().catch(function(){ return {success:false,httpStatus:r.status}; }); })
+   .catch(function(e){ clearTimeout(timer); return {success:false,network:true}; })
+   .then(function(res){
+     res=res||{};
+     var ok=(res.success===true||res.success==='true') || !!(res.body&&res.body.success===true);
+     if(ok) return {ok:true};
+     if(left>0) return new Promise(function(done){ setTimeout(done,2000); }).then(function(){ return attempt(payload,left-1); });
+     return {ok:false};
+   });
+ }
+ form.addEventListener('submit',function(e){
+  if(!form.checkValidity()) return;
+  e.preventDefault();
+  if(busy) return;
+  var honey=form.querySelector('[name=botcheck]');
+  if(honey&&honey.checked){ show('is-ok','<strong>Thank you!</strong> Your message was sent.'); return; }
+  busy=true; btn.disabled=true; btn.textContent='Sending\u2026';
+  show('is-sending','Sending your message\u2026 this can take up to a minute.');
+  var data={}; new FormData(form).forEach(function(v,k){ if(k!=='redirect'&&k!=='botcheck') data[k]=v; });
+  attempt(JSON.stringify(data),1).then(function(r){
+   if(r.ok){
+    form.reset();
+    show('is-ok','<strong>Thank you!</strong> Your message was sent. I\u2019ll reply by email.');
+    btn.disabled=false; btn.textContent='Send message'; busy=false;
+   } else { fail(); }
+   try{ status.focus({preventScroll:true}); }catch(x){}
+  });
+ });
+})();
+</script>
+				</div>
 				<div class="elementor-element elementor-element-102ef1b5 elementor-widget elementor-widget-text-editor" data-id="102ef1b5" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
 									<p>capuyanjohndel6@gmail.com</p>								</div>
 				<div class="elementor-element elementor-element-102f10a4 elementor-widget elementor-widget-text-editor" data-id="102f10a4" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
