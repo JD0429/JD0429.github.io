@@ -84,7 +84,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 					<style id="jd-page-css">
 /* Anchor links land below the sticky menu */
 #top,#services,#skills,#sample-work,#about,#awards,#how-i-work,#contact{scroll-margin-top:84px}
-@media (max-width:767px){#top,#services,#skills,#sample-work,#about,#awards,#how-i-work,#contact{scroll-margin-top:112px}}
+@media (max-width:767px){#top,#services,#skills,#sample-work,#about,#awards,#how-i-work,#contact{scroll-margin-top:84px}}
 
 /* Skills cards keep their own height instead of stretching to the tallest card */
 .elementor-5 .elementor-element.elementor-element-fba6af5f{align-items:start}
@@ -135,6 +135,37 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 #menu{transition:box-shadow .2s ease}
 #menu.jd-scrolled{box-shadow:0 4px 14px rgba(15,23,42,.08)}
 </style>
+<style id="jd-mobile-menu-css">
+.jd-burger{display:none}
+.jd-mobile-panel{display:none}
+@media (max-width:767px){
+ .jd-nav{flex-wrap:nowrap;position:relative}
+ .jd-nav > ul{display:none}
+ .jd-burger{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;margin:0;border:1px solid #DBEAFE;border-radius:10px;background:#FFFFFF;color:#0F172A;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .jd-burger:hover{background:#EFF6FF}
+ .jd-burger:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+ .jd-burger-box{position:relative;display:block;width:20px;height:14px}
+ .jd-burger-box span{position:absolute;left:0;width:20px;height:2px;border-radius:2px;background:#0F172A;transition:transform .2s ease,opacity .2s ease,top .2s ease}
+ .jd-burger-box span:nth-child(1){top:0}
+ .jd-burger-box span:nth-child(2){top:6px}
+ .jd-burger-box span:nth-child(3){top:12px}
+ .jd-burger[aria-expanded="true"] .jd-burger-box span:nth-child(1){top:6px;transform:rotate(45deg)}
+ .jd-burger[aria-expanded="true"] .jd-burger-box span:nth-child(2){opacity:0}
+ .jd-burger[aria-expanded="true"] .jd-burger-box span:nth-child(3){top:6px;transform:rotate(-45deg)}
+ .jd-mobile-panel{display:block;position:absolute;top:100%;left:0;right:0;margin-top:12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.16);padding:8px;z-index:120}
+ .jd-mobile-panel[hidden]{display:none}
+ .jd-mobile-panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;width:auto;border-top:0;padding-top:0;justify-content:flex-start}
+ .jd-mobile-panel ul li{margin:0}
+ .jd-mobile-panel ul a{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;color:#334155;font-size:16px;font-weight:500;text-decoration:none;line-height:1.3}
+ .jd-mobile-panel ul a::after{display:none}
+ .jd-mobile-panel ul a:hover,.jd-mobile-panel ul a:focus-visible{color:#1D4ED8;background:#EFF6FF}
+ .jd-mobile-panel ul a.is-active{color:#1D4ED8;background:#EFF6FF;font-weight:600}
+ .jd-mobile-panel ul a.is-active::before{content:"";order:2;width:8px;height:8px;border-radius:50%;background:#2563EB}
+ .jd-mobile-contact{display:block;margin:8px 6px 6px;padding:13px 20px;border-radius:10px;background:#2563EB;color:#FFFFFF !important;font-family:Inter,sans-serif;font-weight:600;font-size:16px;line-height:1.2;text-align:center;text-decoration:none}
+ .jd-mobile-contact:hover{background:#1D4ED8}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){.jd-burger-box span{transition:none}}
+</style>
 <nav class="jd-nav" aria-label="Page sections">
 <a class="jd-brand" href="#top"><span class="jd-mono" aria-hidden="true">JC</span>Johndel Capuyan</a>
 <ul>
@@ -144,7 +175,39 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <li><a href="#about">About</a></li>
 <li><a href="#contact">Contact</a></li>
 </ul>
+<button type="button" class="jd-burger" aria-expanded="false" aria-controls="jd-mobile-panel" aria-label="Open menu"><span class="jd-burger-box" aria-hidden="true"><span></span><span></span><span></span></span></button>
+<div class="jd-mobile-panel" id="jd-mobile-panel" hidden>
+<ul>
+<li><a href="#services">Services</a></li>
+<li><a href="#skills">Skills</a></li>
+<li><a href="#sample-work">Sample work</a></li>
+<li><a href="#about">About</a></li>
+<li><a href="#awards">Awards</a></li>
+<li><a href="#how-i-work">How I work</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+<a class="jd-mobile-contact" href="#contact">Contact me</a>
+</div>
 </nav>
+<script id="jd-mobile-menu">
+(function(){
+  var nav=document.querySelector('.jd-nav'); if(!nav) return;
+  var btn=nav.querySelector('.jd-burger'), panel=document.getElementById('jd-mobile-panel');
+  if(!btn||!panel) return;
+  var mq=window.matchMedia('(max-width:767px)');
+  function isOpen(){ return btn.getAttribute('aria-expanded')==='true'; }
+  function open(){ panel.hidden=false; btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','Close menu'); }
+  function close(focusBtn){ if(!isOpen()) return; panel.hidden=true; btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','Open menu'); if(focusBtn) btn.focus(); }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); if(isOpen()) close(false); else open(); });
+  panel.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(a) close(false); });
+  document.addEventListener('click',function(e){ if(isOpen() && !nav.contains(e.target)) close(false); });
+  document.addEventListener('keydown',function(e){ if((e.key==='Escape'||e.key==='Esc') && isOpen()) close(true); });
+  nav.addEventListener('focusout',function(e){ if(isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget)) close(false); });
+  function onMq(){ if(!mq.matches) close(false); }
+  if(mq.addEventListener) mq.addEventListener('change',onMq); else mq.addListener(onMq);
+})();
+</script>
+
 <script id="jd-nav-spy">
 (function(){
   var nav=document.querySelector('.jd-nav'); if(!nav) return;
@@ -770,6 +833,59 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 					</a>
 								</div>
 				</div>
+				<div class="elementor-element elementor-element-f0a00001 elementor-widget elementor-widget-html" data-id="f0a00001" data-element_type="widget" data-e-type="widget" data-widget_type="html.default">
+					<style>
+.jd-form-wrap{width:100%;max-width:640px;margin:36px auto 0;text-align:left;font-family:Inter,sans-serif}
+.jd-thanks{display:none;scroll-margin-top:96px;margin:0 0 16px;padding:14px 18px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:16px;line-height:1.5}
+.jd-thanks:target{display:block}
+.jd-thanks:focus{outline:2px solid #2563EB;outline-offset:2px}
+.jd-form{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.jd-form-title{margin:0 0 4px;font-family:Poppins,sans-serif;font-weight:600;font-size:20px;line-height:1.3;color:#0F172A}
+.jd-form-sub{margin:0 0 20px;font-size:15px;line-height:1.5;color:#64748B}
+.jd-form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.jd-field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;min-width:0}
+.jd-field label{font-size:14px;font-weight:600;color:#0F172A;line-height:1.4}
+.jd-field label .req{color:#2563EB}
+.jd-field input,.jd-field select,.jd-field textarea{width:100%;box-sizing:border-box;font-family:Inter,sans-serif;font-size:16px;line-height:1.4;color:#0F172A;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;padding:12px 14px;margin:0}
+.jd-field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232563EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;padding-right:42px}
+.jd-field textarea{min-height:140px;resize:vertical}
+.jd-field input:focus,.jd-field select:focus,.jd-field textarea:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.jd-field input::placeholder,.jd-field textarea::placeholder{color:#94A3B8}
+.jd-honey{position:absolute !important;left:-9999px !important;width:1px;height:1px;overflow:hidden}
+.jd-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:4px}
+.jd-send{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;background:#2563EB;color:#FFFFFF;font-family:Inter,sans-serif;font-weight:600;font-size:16px;line-height:1.2;padding:15px 30px;border-radius:10px}
+.jd-send:hover{background:#1D4ED8}
+.jd-send:focus-visible{outline:2px solid #2563EB;outline-offset:3px}
+.jd-form-note{margin:0;font-size:13px;line-height:1.5;color:#64748B}
+@media (max-width:767px){
+ .jd-form-wrap{margin-top:28px}
+ .jd-form{padding:20px 18px}
+ .jd-form-row{grid-template-columns:1fr;gap:0}
+ .jd-form-title{font-size:18px}
+ .jd-send{width:100%}
+}
+</style>
+<div class="jd-form-wrap">
+<div class="jd-thanks" id="thanks" role="status" tabindex="-1"><strong>Thank you!</strong> Your message was sent. I’ll reply by email.</div>
+<form class="jd-form" action="https://formsubmit.co/capuyanjohndel6@gmail.com" method="POST" aria-labelledby="jd-form-title">
+<p class="jd-form-title" id="jd-form-title">Send me a message</p>
+<p class="jd-form-sub">Fields marked <span aria-hidden="true">*</span><span class="screen-reader-text">with an asterisk</span> are required.</p>
+<input type="hidden" name="_subject" value="New portfolio enquiry">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://jd0429.github.io/#thanks">
+<input class="jd-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="jd-form-row">
+<div class="jd-field"><label for="jd-name">Name <span class="req" aria-hidden="true">*</span></label><input id="jd-name" name="name" type="text" autocomplete="name" required></div>
+<div class="jd-field"><label for="jd-email">Email <span class="req" aria-hidden="true">*</span></label><input id="jd-email" name="email" type="email" autocomplete="email" required></div>
+</div>
+<div class="jd-field"><label for="jd-need">What do you need help with <span class="req" aria-hidden="true">*</span></label><select id="jd-need" name="need" required><option value="" selected disabled>Choose one</option><option value="WordPress website">WordPress website</option><option value="Website fix or troubleshooting">Website fix or troubleshooting</option><option value="Email or DNS setup">Email or DNS setup</option><option value="Hosting or server help">Hosting or server help</option><option value="Something else">Something else</option></select></div>
+<div class="jd-field"><label for="jd-message">Message <span class="req" aria-hidden="true">*</span></label><textarea id="jd-message" name="message" required placeholder="Tell me about your website and what you need."></textarea></div>
+<div class="jd-form-actions"><button class="jd-send" type="submit">Send message</button><p class="jd-form-note">Or email me directly at capuyanjohndel6@gmail.com</p></div>
+</form>
+</div>
+<script id="jd-thanks-focus">
+(function(){ function go(){ if(location.hash!=='#thanks') return; var t=document.getElementById('thanks'); if(!t) return; t.focus({preventScroll:true}); t.scrollIntoView({block:'start'}); } window.addEventListener('load',function(){ setTimeout(go,50); }); window.addEventListener('hashchange',go); })();
+</script>				</div>
 				<div class="elementor-element elementor-element-102ef1b5 elementor-widget elementor-widget-text-editor" data-id="102ef1b5" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
 									<p>capuyanjohndel6@gmail.com</p>								</div>
 				<div class="elementor-element elementor-element-102f10a4 elementor-widget elementor-widget-text-editor" data-id="102f10a4" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
