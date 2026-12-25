@@ -442,7 +442,6 @@ html[data-theme="light"] .theme-toggle .ic-moon { display: none; }
 }
 @media (max-width: 420px) {
   .brand span:last-child { font-size: 15px; }
-  .hero-actions .btn-primary, .hero-actions .btn-ghost { width: 100%; }
   .contact-actions .btn { width: 100%; }
   .wt-steps > li { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .wt-dot { width: 26px; height: 26px; }
