@@ -18,7 +18,7 @@
       btn.setAttribute('aria-label', label);
       btn.title = label;
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', l ? '#F8FAFC' : '#070B14');
+      if (meta) meta.setAttribute('content', l ? '#F4F7FB' : '#080F1B');
     }
     btn.addEventListener('click', function () {
       if (isLight()) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'light');
